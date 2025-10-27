@@ -84,24 +84,29 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "User not found", http.StatusNotFound)
 }
 
-// DeleteUser handles DELETE /deleteuser
+
+// DeleteUser handles DELETE /users/{id}
 func DeleteUser(w http.ResponseWriter, r *http.Request) {
-	var deleteUser model.User
-	if err := json.NewDecoder(r.Body).Decode(&deleteUser); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
+    // Extract ID from URL path (e.g., /users/1)
+    idStr := strings.TrimPrefix(r.URL.Path, "/users/")
+    id, err := strconv.Atoi(idStr)
+    if err != nil || id < 1 {
+        http.Error(w, "Invalid user ID", http.StatusBadRequest)
+        return
+    }
 
-	for i, u := range users {
-		if u.ID == deleteUser.ID {
-			users = append(users[:i], users[i+1:]...) // remove element
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"message": "User deleted successfully!"})
-			return
-		}
-	}
+    // Find and delete the user
+    for i, user := range users {
+        if user.ID == id {
+            users = append(users[:i], users[i+1:]...) // remove user
+            w.Header().Set("Content-Type", "application/json")
+            json.NewEncoder(w).Encode(map[string]string{"message": "User deleted successfully!"})
+            return
+        }
+    }
 
-	http.Error(w, "User not found", http.StatusNotFound)
+    http.Error(w, "User not found", http.StatusNotFound)
 }
+
 
 	
